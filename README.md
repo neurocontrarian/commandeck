@@ -11,7 +11,7 @@ and shows the output. No terminal required.
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%C2%B7%20macOS%20%C2%B7%20Windows%20%C2%B7%20Android-555)
 ![Private by design](https://img.shields.io/badge/private-no%20account%20%C2%B7%20no%20cloud-2ea44f)
 
-[![Demo](docs/assets/demo_preview.gif)](https://raw.githubusercontent.com/neurocontrarian/commandeck/main/docs/assets/Commandeck-Demo-01.mp4)
+[![Commandeck in 75 seconds](docs/assets/demo_preview.gif)](https://raw.githubusercontent.com/neurocontrarian/commandeck/main/docs/assets/Commandeck-Presentation.mp4)
 *▶ Click to watch the demo*
 
 **[Documentation](https://commandeck.app)** ·

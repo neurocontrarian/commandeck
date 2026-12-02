@@ -13,8 +13,8 @@ of clickable buttons. Click one — it runs on your machine, or on your home ser
 SSH, and shows the output. No terminal required.
 
 <video controls preload="metadata" style="width:100%;max-width:570px;border-radius:8px;">
-  <source src="/assets/Commandeck-Demo-01.mp4" type="video/mp4">
-  Your browser can't play embedded video — <a href="/assets/Commandeck-Demo-01.mp4">download the demo</a>.
+  <source src="/assets/Commandeck-Presentation.mp4" type="video/mp4">
+  Your browser can't play embedded video — <a href="/assets/Commandeck-Presentation.mp4">download the demo</a>.
 </video>
 
 [Download Commandeck](download.md){ .md-button .md-button--primary }

@@ -11,8 +11,8 @@ description: Commandeck est une appli de bureau (Windows, macOS, Linux) qui tran
 Commandeck est une appli de bureau pour Windows, macOS et Linux qui transforme vos commandes en une grille de boutons cliquables. Un clic — la commande s'exécute sur votre machine, ou sur votre serveur via SSH, et le résultat s'affiche. Sans terminal.
 
 <video controls preload="metadata" style="width:100%;max-width:570px;border-radius:8px;">
-  <source src="/assets/Commandeck-Demo-01.mp4" type="video/mp4">
-  Votre navigateur ne peut pas lire la vidéo intégrée — <a href="/assets/Commandeck-Demo-01.mp4">téléchargez la démo</a>.
+  <source src="/assets/Commandeck-Presentation.mp4" type="video/mp4">
+  Votre navigateur ne peut pas lire la vidéo intégrée — <a href="/assets/Commandeck-Presentation.mp4">téléchargez la démo</a>.
 </video>
 
 [Télécharger Commandeck](download.md){ .md-button .md-button--primary }
