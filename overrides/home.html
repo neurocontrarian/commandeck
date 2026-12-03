@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="{{ i18n_page_locale | default('en') }}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+{% set seo_page = "home" %}{% include "partials/standalone_head.html" %}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('cdk-theme');
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root{
+    --bg:#f6f1e7;
+    --surface:#ffffff;
+    --surface-2:#ebe4d6;
+    --code-bg:#efeae0;
+    --nav-bg:rgba(246,241,231,.92);
+    --border:#e2dacb;
+    --txt:#1f242c;
+    --muted:#58606e;
+    --accent:#167c78;
+    --accent-hover:#11635f;
+    --accent-soft:#e3f2f0;
+    --on-accent:#ffffff;
+    --warn-bg:#fdf0dc;
+    --warn-border:#e6a82e;
+    --warn-fg:#7a4404;
+    --ok-fg:#1c7c43;
+    --shadow-sm:0 2px 8px rgba(31,36,44,.06);
+    --shadow-lg:0 20px 50px rgba(31,36,44,.09);
+    --radius:14px;
+    --maxw:1060px;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  }
+  [data-theme="dark"]{
+    --bg:#0d1017;
+    --surface:#151922;
+    --surface-2:#222a38;
+    --code-bg:#0b0e14;
+    --nav-bg:rgba(13,16,23,.92);
+    --border:#252d3d;
+    --txt:#eef2f7;
+    --muted:#94a0b4;
+    --accent:#1bb6c9;
+    --accent-hover:#2bc6d9;
+    --accent-soft:rgba(27,182,201,.14);
+    --on-accent:#081217;
+    --warn-bg:#271f13;
+    --warn-border:#9c6716;
+    --warn-fg:#f8cc74;
+    --ok-fg:#4cd984;
+    --shadow-sm:none;
+    --shadow-lg:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* i18n.js injects .grad-text and inline #9b7bff on links — restyle cleanly */
+  .grad-text{color:var(--accent)}
+  a[style*="9b7bff"]{color:var(--accent) !important;text-decoration:underline;text-underline-offset:2px}
+  a[style*="9b7bff"]:hover{color:var(--accent-hover) !important}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:var(--nav-bg);border-bottom:1px solid var(--border)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:17px;color:var(--txt)}
+  .logo .mark{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:22px;height:22px;flex:0 0 auto}
+  .logo .mark i{display:block;border-radius:4px;background:#167c78}
+  .logo .mark i:nth-child(2){background:#d96b43}
+  .logo .mark i:nth-child(3){background:#3a7d9e}
+  .logo .mark i:nth-child(4){background:#c9972c}
+  [data-theme="dark"] .logo .mark i:nth-child(1){background:#1bb6c9}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .nav-cta{font-size:14px;font-weight:600;padding:8px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);white-space:nowrap;transition:background .15s}
+  .nav-cta:hover{background:var(--accent-hover)}
+  .nav-beta{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--txt);font-size:13px;font-weight:600;white-space:nowrap;transition:border-color .15s,color .15s}
+  .theme-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;flex:0 0 auto;transition:border-color .15s,color .15s}
+  .nav-beta:hover,.theme-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .nav-beta svg,.theme-btn svg{width:16px;height:16px;display:block}
+  .theme-btn .ic-sun{display:none}
+  [data-theme="dark"] .theme-btn .ic-moon{display:none}
+  [data-theme="dark"] .theme-btn .ic-sun{display:block}
+  .nav-links{display:flex;gap:24px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--txt)}
+  .lang-select{background:var(--surface);color:var(--txt);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:13px;cursor:pointer;outline:none}
+  .lang-select:hover,.lang-select:focus{border-color:var(--accent)}
+  .nav-menu{display:contents}
+  .nav-burger{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;flex:0 0 auto}
+  .nav-burger svg{width:20px;height:20px;display:block}
+  @media(max-width:820px){
+    .nav-burger{display:inline-flex}
+    .nav-menu{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;gap:18px;padding:20px 24px 24px;background:var(--surface);border-bottom:1px solid var(--border);z-index:60;box-shadow:var(--shadow-lg)}
+    #nav-toggle:checked ~ .wrap .nav-menu{display:flex}
+    .nav-links{flex-direction:column;gap:16px;font-size:16px;color:var(--txt)}
+    .nav-right{flex-wrap:wrap;gap:10px}
+    .nav-cta{flex:1 1 140px;text-align:center;padding:11px 16px}
+  }
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:12px 22px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
+  .btn-primary{background:var(--accent);color:var(--on-accent)}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost{background:var(--surface);border-color:var(--border);color:var(--txt)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* Hero (asymmetric, editorial) */
+  .hero{padding:68px 0 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;gap:36px;padding:44px 0 48px}}
+  .kicker{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-family:var(--serif);font-size:clamp(34px,4.6vw,52px);line-height:1.1;letter-spacing:-.02em;font-weight:700;margin-bottom:20px}
+  .sub{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:520px;margin-bottom:28px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .reassure{margin-top:14px;font-size:13px;color:var(--muted)}
+
+  .hero-shot{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:var(--shadow-lg)}
+  .hero-shot img{width:100%;height:auto;display:block;border-radius:11px;border:1px solid var(--border)}
+  .hero-shot .shot-dark{display:none}
+  [data-theme="dark"] .hero-shot .shot-light{display:none}
+  [data-theme="dark"] .hero-shot .shot-dark{display:block}
+
+  /* Sections */
+  section{padding:76px 0;border-top:1px solid var(--border)}
+  .alt{background:var(--surface)}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+  h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,38px);letter-spacing:-.015em;line-height:1.16;font-weight:700;margin-bottom:14px}
+  .lead{font-size:17px;color:var(--muted);max-width:620px}
+  .center{text-align:center}
+  .center .lead{margin:0 auto}
+  .center .cta-row{justify-content:center}
+
+  /* Icon chips (matches app's pastel pill_colors) */
+  .chip{width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;flex:0 0 auto}
+  .chip svg{width:20px;height:20px;display:block}
+  .chip-teal{background:#e3f2f0;color:#167c78}
+  .chip-amber{background:#f9ebd6;color:#9c5d12}
+  .chip-blue{background:#e3edf7;color:#2c5e8a}
+  .chip-coral{background:#f9e6e0;color:#b5452a}
+  .chip-green{background:#e2f3e8;color:#1e7340}
+  .chip-slate{background:#ebe4d6;color:#4a515d}
+  [data-theme="dark"] .chip-teal{background:rgba(27,182,201,.16);color:#4fd4e3}
+  [data-theme="dark"] .chip-amber{background:rgba(248,204,116,.15);color:#f8cc74}
+  [data-theme="dark"] .chip-blue{background:rgba(107,172,240,.16);color:#7db9f5}
+  [data-theme="dark"] .chip-coral{background:rgba(240,128,108,.16);color:#f59887}
+  [data-theme="dark"] .chip-green{background:rgba(76,217,132,.15);color:#5ee092}
+  [data-theme="dark"] .chip-slate{background:rgba(148,160,180,.16);color:#b7c2d4}
+
+  /* Problem hideouts */
+  .hideouts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px auto 18px;max-width:920px}
+  @media(max-width:760px){.hideouts{grid-template-columns:repeat(2,1fr)}}
+  .hideout{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px 16px;text-align:left}
+  .hideout b{display:block;font-size:15px;color:var(--txt);margin-bottom:3px}
+  .hideout span{font-size:13px;color:var(--muted)}
+  .hideout .x{position:absolute;top:12px;right:14px;color:var(--muted);opacity:.55;font-size:13px}
+  .resolve{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--txt);border-radius:12px;padding:14px 22px;font-size:16px;font-weight:600;margin-top:8px}
+  .resolve .ic{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .resolve .ic svg{width:16px;height:16px}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+  @media(max-width:780px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm)}
+  .step .n{width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .step h3{font-size:18px;margin-bottom:8px;letter-spacing:-.01em}
+  .step p{color:var(--muted);font-size:15px}
+
+  /* Video showcase */
+  .video-box{max-width:800px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:var(--shadow-lg)}
+  .video-box video{width:100%;display:block;border-radius:10px;background:#0d1017}
+
+  /* Split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  .split>*{min-width:0}
+  @media(max-width:820px){.split{grid-template-columns:1fr;gap:28px}}
+  .feature-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:28px}
+  .alt .feature-card{background:var(--bg)}
+  section:not(.alt) .feature-card{background:var(--surface);box-shadow:var(--shadow-sm)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:8px;margin-bottom:16px}
+  .check{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:11px}
+  .check li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:15px}
+  .check li b{color:var(--txt);font-weight:600}
+  .check .tick{color:var(--accent);font-weight:700;flex:0 0 auto;margin-top:1px}
+  .inline-link{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .inline-link:hover{color:var(--accent-hover)}
+
+  /* Tactile phone preview */
+  .phone{margin:0 auto;width:250px;border-radius:30px;border:1px solid var(--border);background:var(--bg);padding:16px 14px 18px;box-shadow:var(--shadow-lg)}
+  .phone-notch{width:54px;height:5px;border-radius:5px;background:var(--border);margin:0 auto 16px}
+  .ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ptile{aspect-ratio:1.05;border-radius:14px;border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:var(--shadow-sm)}
+  .ptile .chip{margin-bottom:0;width:38px;height:38px}
+
+  /* Chat bubbles (AI section) */
+  .chat{display:flex;flex-direction:column;gap:12px}
+  .bubble{padding:13px 16px;border-radius:12px;font-size:14px;border:1px solid var(--border);line-height:1.5}
+  .bubble.ai{background:var(--surface);align-self:flex-start;border-bottom-left-radius:4px}
+  .bubble.you{background:var(--accent-soft);border-color:var(--accent);align-self:flex-end;border-bottom-right-radius:4px}
+  .bubble small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:3px}
+  .ai-banner{margin-top:16px;padding:13px 16px;border-radius:10px;border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warn-fg);font-size:14px;font-weight:600;text-align:center}
+
+  /* Multi-machine tiles */
+  .mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .mtile{border-radius:12px;border:1px solid var(--accent);background:var(--surface);padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--txt);box-shadow:var(--shadow-sm)}
+  .mtile .chip{margin-bottom:0}
+
+  /* Features grid */
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px;text-align:left}
+  @media(max-width:780px){.fgrid{grid-template-columns:1fr}}
+  .fitem{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;position:relative;box-shadow:var(--shadow-sm);transition:border-color .15s}
+  .fitem:hover{border-color:var(--accent)}
+  .fitem h3{font-size:17px;margin-bottom:6px;letter-spacing:-.01em}
+  .fitem p{color:var(--muted);font-size:14px}
+  .pro-pill{position:absolute;top:20px;right:20px;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px}
+
+  /* Packs screenshot */
+  .shot-card{margin:36px auto 0;max-width:760px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px;box-shadow:var(--shadow-sm)}
+  .shot-card img{width:100%;height:auto;display:block;border-radius:10px}
+
+  /* Persona / Guides */
+  .persona-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:32px}
+  @media(max-width:680px){.persona-grid{grid-template-columns:1fr}}
+  .pcard{border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;background:var(--surface);box-shadow:var(--shadow-sm);display:flex;gap:16px;align-items:flex-start}
+  .alt .pcard{background:var(--bg);box-shadow:none}
+  .pcard .chip{margin-bottom:0}
+  .pcard h3{font-size:16px;margin-bottom:4px;color:var(--txt)}
+  .pcard p{color:var(--muted);font-size:14px}
+  a.pcard{transition:border-color .15s}
+  a.pcard:hover{border-color:var(--accent)}
+
+  /* Pricing */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px;max-width:980px;margin-left:auto;margin-right:auto}
+  @media(max-width:880px){.price-grid{grid-template-columns:1fr}}
+  .plan{border:1px solid var(--border);border-radius:16px;padding:28px;background:var(--bg);position:relative;display:flex;flex-direction:column}
+  .plan.pro{border:2px solid var(--accent);background:var(--surface);box-shadow:var(--shadow-lg)}
+  .plan .tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:6px;margin-bottom:12px}
+  .plan .tag-soon{background:var(--warn-bg);color:var(--warn-fg)}
+  .plan h3{font-size:20px;margin-bottom:4px}
+  .plan .amt{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}
+  .plan .amt span{font-size:14px;font-weight:500;color:var(--muted)}
+  .plan .desc{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .plan ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:24px;flex:1 0 auto}
+  .plan li{display:flex;gap:9px;color:var(--muted);font-size:14px}
+  .plan li .tick{color:var(--accent);font-weight:700}
+  .plan .btn{width:100%;justify-content:center;text-align:center;margin-top:auto}
+  .plan .plan-note{margin:0 0 12px;text-align:center;font-size:13px;color:var(--muted)}
+
+  /* FAQ */
+  .faq{max-width:740px;margin:56px auto 0;text-align:left}
+  .faq h3{font-family:var(--serif);font-size:22px;margin-bottom:16px;text-align:center}
+  .faq details{border:1px solid var(--border);border-radius:12px;background:var(--bg);padding:15px 20px;margin-top:10px}
+  .faq summary{cursor:pointer;font-weight:600;color:var(--txt);font-size:15px}
+  .faq details p{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.6}
+
+  /* Final box */
+  .final-box{border:1px solid var(--border);border-radius:20px;padding:52px 28px;background:var(--surface);box-shadow:var(--shadow-sm);text-align:center}
+
+  footer{border-top:1px solid var(--border);padding:34px 0;color:var(--muted);font-size:13px;background:var(--surface-2)}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .foot a:hover{color:var(--txt);text-decoration:underline}
+
+  /* RTL */
+  [dir="rtl"] .nav-links,[dir="rtl"] .cta-row{direction:rtl}
+  [dir="rtl"] .fgrid,[dir="rtl"] .price-grid,[dir="rtl"] .persona-grid,[dir="rtl"] .hideout,[dir="rtl"] .faq{text-align:right}
+  [dir="rtl"] .pro-pill{right:auto;left:20px}
+  [dir="rtl"] .hideout .x{right:auto;left:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <input type="checkbox" id="nav-toggle" hidden>
+  <div class="wrap">
+    <nav>
+      <a href="/" class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Commandeck</a>
+      <div class="nav-menu">
+        <div class="nav-links">
+          <a href="#how" data-i18n="nav.how">How it works</a>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#packs" data-i18n="nav.packs">Packs</a>
+          <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+          <a href="#faq" data-i18n="foot.faq">FAQ</a>
+          <a href="/installation/" data-i18n="nav.docs">Docs</a>
+        </div>
+        <div class="nav-right">
+          <select class="lang-select" id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button type="button" class="theme-btn" id="theme-toggle" title="Switch light / dark theme" aria-label="Switch light or dark theme">
+            <svg class="ic-moon" viewBox="0 0 16 16" fill="currentColor"><path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/></svg>
+            <svg class="ic-sun" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>
+          </button>
+          <a href="/android-beta/" class="nav-beta" title="Android beta">Android</a>
+          <a href="/download/" class="nav-cta" data-i18n="nav.download">Download</a>
+        </div>
+      </div>
+      <label for="nav-toggle" class="nav-burger" aria-label="Menu"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg></label>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <p class="kicker" data-i18n="hero.pill">Private by design — nothing leaves your device</p>
+      <h1 data-i18n="hero.h1">The universal remote<br><span class="grad-text">for your apps, wherever they run.</span></h1>
+      <p class="sub" data-i18n="hero.sub">Getting the most out of Jellyfin, Plex, Docker or your NAS used to mean mastering the terminal. Now it's a button.</p>
+      <div class="cta-row">
+        <a href="/download/" class="btn btn-primary" data-i18n="hero.cta1">Download — free 14-day Pro trial →</a>
+        <a href="#how" class="btn btn-ghost" data-i18n="nav.how">How it works</a>
+      </div>
+      <p class="reassure" data-i18n="hero.reassure">No account. No cloud. No terminal required.</p>
+    </div>
+
+    <div class="hero-shot">
+      <img class="shot-light" src="/assets/theme-modern.png" alt="Commandeck button grid in the light Modern theme" />
+      <img class="shot-dark" src="/assets/main-window.png" alt="Commandeck button grid in the dark Modern theme" />
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM + HOW + VIDEO -->
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow" data-i18n="prob.eyebrow">Sound familiar?</p>
+      <h2 data-i18n="prob.h2">You found the command once. Now where is it?</h2>
+      <p class="lead center" data-i18n="prob.lead">It worked back then. Today, it's scattered across all the places you "saved" it:</p>
+    </div>
+    <div class="hideouts">
+      <div class="hideout">
+        <span class="x" aria-hidden="true">✕</span>
+        <span class="chip chip-amber" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h6.086a1.5 1.5 0 0 0 1.06-.44l4.915-4.914A1.5 1.5 0 0 0 15 8.586V2.5A1.5 1.5 0 0 0 13.5 1zM2 2.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5V8H9.5A1.5 1.5 0 0 0 8 9.5V14H2.5a.5.5 0 0 1-.5-.5zm7 11.293V9.5a.5.5 0 0 1 .5-.5h4.293z"/></svg></span>
+        <b data-i18n="prob.h1t">A sticky note</b>
+        <span data-i18n="prob.h1s">…somewhere on the desk</span>
+      </div>
+      <div class="hideout">
+        <span class="x" aria-hidden="true">✕</span>
+        <span class="chip chip-blue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1zm13 3H1v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z"/></svg></span>
+        <b data-i18n="prob.h2t">One of 30 tabs</b>
+        <span data-i18n="prob.h2s">still open "just in case"</span>
+      </div>
+      <div class="hideout">
+        <span class="x" aria-hidden="true">✕</span>
+        <span class="chip chip-coral" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c1.395-.323 2.247-.697 2.634-.893a1 1 0 0 1 .71-.074A8 8 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.2.032-.352-.176-.273-.362a10 10 0 0 0 .244-.637l.003-.01c.248-.72.45-1.548.524-2.319C.743 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.52.263-1.639.742-3.468 1.105"/></svg></span>
+        <b data-i18n="prob.h3t">Page 6 of a chat</b>
+        <span data-i18n="prob.h3s">you'll never scroll back to</span>
+      </div>
+      <div class="hideout">
+        <span class="x" aria-hidden="true">✕</span>
+        <span class="chip chip-slate" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/></svg></span>
+        <b data-i18n="prob.h4t">A notes.txt</b>
+        <span data-i18n="prob.h4s">last seen three laptops ago</span>
+      </div>
+    </div>
+    <div class="center" style="margin-bottom:44px">
+      <div class="resolve">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg></span>
+        <span data-i18n="prob.resolve">One command. One button. One tap.</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3 data-i18n="how.s1h">You've got a command</h3>
+        <p data-i18n="how.s1p">From a setup guide, a forum, or your AI assistant — wherever it came from, you've got a command that gets the job done.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3 data-i18n="how.s2h">Make it a button</h3>
+        <p data-i18n="how.s2p">Paste it into Commandeck, give it a name and an icon. No terminal, nothing to memorize.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3 data-i18n="how.s3h">Tap it whenever you need it</h3>
+        <p data-i18n="how.s3p">It runs on your computer or over SSH to your machines. Saved for good — no more hunting.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:44px" class="center">
+      <div class="video-box">
+        <video controls preload="metadata" poster="/assets/presentation-poster.jpg" aria-label="Commandeck in 75 seconds">
+          <source src="/assets/Commandeck-Presentation.mp4" type="video/mp4">
+          <img src="/assets/theme-modern.png" alt="Commandeck button grid" style="width:100%;border-radius:10px" />
+        </video>
+      </div>
+      <p class="reassure" data-i18n="show.caption">Commandeck in 75 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap center">
+    <p class="eyebrow" data-i18n="feat.eyebrow">Everything you need</p>
+    <h2 data-i18n="feat.h2">Built to make commands effortless.</h2>
+    <p class="lead center" data-i18n="feat.lead">The essentials are free. SSH and the power features are Pro.</p>
+    <div class="fgrid">
+      <div class="fitem">
+        <span class="chip chip-teal" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5.52.359A.5.5 0 0 1 6 0h4a.5.5 0 0 1 .474.658L8.694 6H12.5a.5.5 0 0 1 .395.807l-7 9a.5.5 0 0 1-.873-.454L6.823 9.5H3.5a.5.5 0 0 1-.48-.641z"/></svg></span>
+        <h3 data-i18n="feat.1h">One tap to run</h3>
+        <p data-i18n="feat.1p">Local or over SSH, your command runs with a single click — output right in a window.</p>
+      </div>
+      <div class="fitem">
+        <span class="chip chip-blue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M14 5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM2 4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="M13 10.25a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm0-2a.25.25 0 0 1 .25-.25h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5a.25.25 0 0 1-.25-.25zm-5 0A.25.25 0 0 1 8.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 8 8.75zm-3 0A.25.25 0 0 1 5.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 5 8.75zm-3 0A.25.25 0 0 1 2.25 8h.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-.5A.25.25 0 0 1 2 8.75zm1.5 2a.25.25 0 0 1 .25-.25h8.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-8.5a.25.25 0 0 1-.25-.25z"/></svg></span>
+        <h3 data-i18n="feat.2h">No terminal needed</h3>
+        <p data-i18n="feat.2p">Every command is visible and editable in plain sight. Beginner-first by design.</p>
+      </div>
+      <div class="fitem">
+        <span class="pro-pill">PRO</span>
+        <span class="chip chip-amber" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.333 2.667C1.333 1.194 4.318 0 8 0s6.667 1.194 6.667 2.667V4c0 1.473-2.985 2.667-6.667 2.667S1.333 5.473 1.333 4z"/><path d="M1.333 6.334v3C1.333 10.805 4.318 12 8 12s6.667-1.194 6.667-2.667V6.334a6.5 6.5 0 0 1-1.458.79C11.81 7.684 9.967 8 8 8s-3.809-.317-5.208-.876a6.5 6.5 0 0 1-1.458-.79z"/><path d="M14.667 11.668a6.5 6.5 0 0 1-1.458.789c-1.4.56-3.242.876-5.21.876-1.966 0-3.809-.316-5.208-.876a6.5 6.5 0 0 1-1.458-.79v1.666C1.333 14.806 4.318 16 8 16s6.667-1.194 6.667-2.667z"/></svg></span>
+        <h3 data-i18n="feat.3h">SSH to your servers</h3>
+        <p data-i18n="feat.3p">Connect to your NAS, Pi or server with a password or a key — nothing to install on it, no terminal.</p>
+      </div>
+      <div class="fitem">
+        <span class="pro-pill">PRO</span>
+        <span class="chip chip-coral" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="m14.12 10.163 1.715.858c.22.11.22.424 0 .534L8.267 15.34a.6.6 0 0 1-.534 0L.165 11.555a.299.299 0 0 1 0-.534l1.716-.858 5.317 2.659c.505.252 1.1.252 1.604 0l5.317-2.66zM7.733.063a.6.6 0 0 1 .534 0l7.568 3.784a.3.3 0 0 1 0 .535L8.267 8.165a.6.6 0 0 1-.534 0L.165 4.382a.299.299 0 0 1 0-.535z"/><path d="m14.12 6.576 1.715.858c.22.11.22.424 0 .534l-7.568 3.784a.6.6 0 0 1-.534 0L.165 7.968a.299.299 0 0 1 0-.534l1.716-.858 5.317 2.659c.505.252 1.1.252 1.604 0z"/></svg></span>
+        <h3 data-i18n="feat.4h">Run on many machines</h3>
+        <p data-i18n="feat.4p">Send one command to a whole group of machines at once.</p>
+      </div>
+      <div class="fitem">
+        <span class="chip chip-green" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/></svg></span>
+        <h3 data-i18n="feat.5h">Private &amp; offline</h3>
+        <p data-i18n="feat.5p">No account, no cloud, no telemetry. Your commands and machines stay on your device.</p>
+      </div>
+      <div class="fitem">
+        <a href="#packs" style="position:absolute;inset:0" aria-label="Free button packs"></a>
+        <span class="chip chip-teal" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg></span>
+        <h3 data-i18n="feat.6h">Free button packs</h3>
+        <p data-i18n="feat.6p">Install ready-made sets for common tasks in a click. All packs are free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY + PERSONA (compact) -->
+<section class="alt">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <span class="badge" data-i18n="priv.badge">🔒 Private by design</span>
+        <h2 data-i18n="priv.h2">Your commands stay yours.</h2>
+        <p class="lead" data-i18n="priv.lead">No account to create. No server to sign into. No data sent anywhere. Commandeck runs entirely on your computer — your commands and your machines never touch a cloud, because there isn't one.</p>
+        <ul class="check">
+          <li><span class="tick">✓</span><span data-i18n="priv.li1"><b>Nothing leaves your device.</b> Everything is stored locally.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="priv.li2"><b>No account, ever.</b> Download, open, done.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="priv.li3"><b>Direct connection.</b> SSH straight to your own machines.</span></li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <div style="font-size:14px;color:var(--muted);font-weight:600" data-i18n="priv.cardlabel">Where your data lives</div>
+        <div style="font-family:var(--serif);font-size:32px;font-weight:700;line-height:1.18;margin:12px 0" data-i18n="priv.cardbig">On your device.<br><span class="grad-text">And nowhere else.</span></div>
+        <p style="color:var(--muted);font-size:15px" data-i18n="priv.cardp">No telemetry dashboards. No "we value your privacy" banners. Just an app that minds its own business.</p>
+      </div>
+    </div>
+
+    <div class="persona-grid" style="text-align:left;margin-top:44px">
+      <div class="pcard">
+        <span class="chip chip-teal" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.333 2.667C1.333 1.194 4.318 0 8 0s6.667 1.194 6.667 2.667V4c0 1.473-2.985 2.667-6.667 2.667S1.333 5.473 1.333 4z"/><path d="M1.333 6.334v3C1.333 10.805 4.318 12 8 12s6.667-1.194 6.667-2.667V6.334a6.5 6.5 0 0 1-1.458.79C11.81 7.684 9.967 8 8 8s-3.809-.317-5.208-.876a6.5 6.5 0 0 1-1.458-.79z"/><path d="M14.667 11.668a6.5 6.5 0 0 1-1.458.789c-1.4.56-3.242.876-5.21.876-1.966 0-3.809-.316-5.208-.876a6.5 6.5 0 0 1-1.458-.79v1.666C1.333 14.806 4.318 16 8 16s6.667-1.194 6.667-2.667z"/></svg></span>
+        <p data-i18n="per.c1">You run a <b style="color:var(--txt)">home server</b> — a NAS, mini-PC, Proxmox or Docker box — with a machine or three.</p>
+      </div>
+      <div class="pcard">
+        <span class="chip chip-amber" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13h-5a.5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m3 8.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1-.5-.5"/></svg></span>
+        <p data-i18n="per.c2">You set it up <b style="color:var(--txt)">with an AI as your tutor</b>, and you'd rather not live in a terminal.</p>
+      </div>
+      <div class="pcard">
+        <span class="chip chip-blue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4q0 1 .25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75Q6 13 6 12H2s-2 0-2-2zm1.398-.855a.76.76 0 0 0-.254.302A1.5 1.5 0 0 0 1 4.01V10c0 .325.078.502.145.602q.105.156.302.254a1.5 1.5 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.76.76 0 0 0 .254-.302 1.5 1.5 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.76.76 0 0 0-.302-.254A1.5 1.5 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145"/></svg></span>
+        <p data-i18n="per.c3">You're comfortable on Windows or Mac, but <b style="color:var(--txt)">command lines aren't your happy place</b>.</p>
+      </div>
+      <div class="pcard">
+        <span class="chip chip-green" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg></span>
+        <p data-i18n="per.c4">You want your go-to commands <b style="color:var(--txt)">saved and one tap away</b> — across one machine or several.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANDROID -->
+<section>
+  <div class="wrap split">
+    <div class="shot-card" style="margin:0">
+      <img src="/assets/android-preview.png" alt="Commandeck on Android in dark and light themes" />
+    </div>
+    <div>
+      <span class="badge" data-i18n="and.badge">📱 Commandeck for Android · coming soon</span>
+      <h2 data-i18n="and.h2">Your control panel, in your pocket.</h2>
+      <p class="lead" data-i18n="and.lead">Coming soon: put your button grid on your phone. From the couch, reboot the NAS, restart a container or check disk space — without getting up for the laptop.</p>
+      <ul class="check">
+        <li><span class="tick">✓</span><span data-i18n="and.li1">Same button grid, on mobile.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="and.li2">Reaches your machines over SSH on your network.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="and.li3">One-time price, yours for life.</span></li>
+      </ul>
+      <p class="reassure" data-i18n="and.note">Out and about? It works wherever your phone can reach your machines — at home, or through your own VPN.</p>
+      <p class="reassure"><a href="/android-beta/" class="inline-link" data-i18n="and.beta">Test the Android app for two weeks and keep it for good — normally $19 →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI-MACHINE -->
+<section class="alt">
+  <div class="wrap split">
+    <div>
+      <span class="badge" data-i18n="multi.badge">⚡ Multi-machine</span>
+      <h2 data-i18n="multi.h2">One button. Every machine.</h2>
+      <p class="lead" data-i18n="multi.lead">A NAS, a media box and a Pi behind the TV? Update them, restart them or check on them together — one tap instead of the same chore three times.</p>
+      <ul class="check">
+        <li><span class="tick">✓</span><span data-i18n="multi.li1"><b>Pick several machines,</b> run the command once.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="multi.li2"><b>One button</b> for the whole house.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="multi.li3">Works the same for two machines or twenty.</span></li>
+      </ul>
+    </div>
+    <div class="feature-card">
+      <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px" data-i18n="multi.runon">Run on</div>
+      <div class="mtiles">
+        <div class="mtile"><span class="chip chip-teal" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.333 2.667C1.333 1.194 4.318 0 8 0s6.667 1.194 6.667 2.667V4c0 1.473-2.985 2.667-6.667 2.667S1.333 5.473 1.333 4z"/><path d="M1.333 6.334v3C1.333 10.805 4.318 12 8 12s6.667-1.194 6.667-2.667V6.334a6.5 6.5 0 0 1-1.458.79C11.81 7.684 9.967 8 8 8s-3.809-.317-5.208-.876a6.5 6.5 0 0 1-1.458-.79z"/><path d="M14.667 11.668a6.5 6.5 0 0 1-1.458.789c-1.4.56-3.242.876-5.21.876-1.966 0-3.809-.316-5.208-.876a6.5 6.5 0 0 1-1.458-.79v1.666C1.333 14.806 4.318 16 8 16s6.667-1.194 6.667-2.667z"/></svg></span> nas</div>
+        <div class="mtile"><span class="chip chip-blue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.333 2.667C1.333 1.194 4.318 0 8 0s6.667 1.194 6.667 2.667V4c0 1.473-2.985 2.667-6.667 2.667S1.333 5.473 1.333 4z"/><path d="M1.333 6.334v3C1.333 10.805 4.318 12 8 12s6.667-1.194 6.667-2.667V6.334a6.5 6.5 0 0 1-1.458.79C11.81 7.684 9.967 8 8 8s-3.809-.317-5.208-.876a6.5 6.5 0 0 1-1.458-.79z"/><path d="M14.667 11.668a6.5 6.5 0 0 1-1.458.789c-1.4.56-3.242.876-5.21.876-1.966 0-3.809-.316-5.208-.876a6.5 6.5 0 0 1-1.458-.79v1.666C1.333 14.806 4.318 16 8 16s6.667-1.194 6.667-2.667z"/></svg></span> media</div>
+        <div class="mtile"><span class="chip chip-amber" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.333 2.667C1.333 1.194 4.318 0 8 0s6.667 1.194 6.667 2.667V4c0 1.473-2.985 2.667-6.667 2.667S1.333 5.473 1.333 4z"/><path d="M1.333 6.334v3C1.333 10.805 4.318 12 8 12s6.667-1.194 6.667-2.667V6.334a6.5 6.5 0 0 1-1.458.79C11.81 7.684 9.967 8 8 8s-3.809-.317-5.208-.876a6.5 6.5 0 0 1-1.458-.79z"/><path d="M14.667 11.668a6.5 6.5 0 0 1-1.458.789c-1.4.56-3.242.876-5.21.876-1.966 0-3.809-.316-5.208-.876a6.5 6.5 0 0 1-1.458-.79v1.666C1.333 14.806 4.318 16 8 16s6.667-1.194 6.667-2.667z"/></svg></span> pi</div>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin-top:16px" data-i18n="multi.caption">One tap → the command runs on every selected machine.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BUTTONS PREPARED BY YOUR AI -->
+<section id="ai">
+  <div class="wrap split">
+    <div>
+      <span class="badge" data-i18n="ai.badge">🤖 Buttons prepared by your AI</span>
+      <h2 data-i18n="ai.h2">Your AI prepares the command. You press the button.</h2>
+      <p class="lead" data-i18n="ai.lead">Ask the AI app on your computer to fix something on your NAS. It sends the command to your phone: you read it, tap Run, and see the result. Worth keeping? One more tap makes it a button.</p>
+      <ul class="check">
+        <li><span class="tick">✓</span><span data-i18n="ai.li1"><b>Nothing runs without you.</b> Each command waits until you've read it and tapped Run.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="ai.li2"><b>The AI never reaches your machines.</b> Commands wait in a folder on your own NAS — no cloud, no server of ours.</span></li>
+        <li><span class="tick">✓</span><span data-i18n="ai.li3"><b>You choose what it sees.</b> A result goes back to the AI only when you send it.</span></li>
+      </ul>
+      <p class="reassure" data-i18n="ai.note">Don't understand a command? Ask your AI to explain it before you tap Run. Works with AI apps installed on your computer, such as Claude Desktop.</p>
+      <p class="reassure"><a href="/with-your-ai/" class="inline-link" data-i18n="ai.more">See how it works →</a></p>
+    </div>
+    <div class="feature-card">
+      <div class="chat">
+        <div class="bubble you" data-i18n="ai.you">With Commandeck, send to my phone a command that shows how much space is left on my NAS.</div>
+        <div class="bubble ai"><small data-i18n="ai.who">Your AI</small><span data-i18n="ai.reply">Done — it's waiting on your phone: “Free space on the NAS”.</span></div>
+      </div>
+      <div class="ai-banner" data-i18n="ai.tile">📱 1 command received — review</div>
+    </div>
+  </div>
+</section>
+
+<!-- BUTTON PACKS -->
+<section id="packs" class="alt">
+  <div class="wrap center">
+    <p class="eyebrow" data-i18n="packs.eyebrow">Ready-made for what you run</p>
+    <h2 data-i18n="packs.h2">There's probably already a pack for your setup.</h2>
+    <p class="lead center" data-i18n="packs.lead">Jellyfin, a Docker home server, a retro-gaming box, a plain Linux machine — someone already turned its chores into buttons. Install the pack and your remote is programmed, in one tap. <b style="color:var(--txt)">Every pack is free.</b></p>
+
+    <div class="shot-card">
+      <img src="/assets/packs-gallery.png" alt="Commandeck button packs gallery" />
+    </div>
+
+    <div class="split" style="margin-top:32px;text-align:left">
+      <div class="feature-card">
+        <span class="chip chip-coral" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 1a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zm4 0v6h8V1zm8 8H4v6h8zM1 1v2h2V1zm2 3H1v2h2zM1 7v2h2V7zm2 3H1v2h2zm-2 3v2h2v-2zM15 1h-2v2h2zm-2 3v2h2V4zm2 3h-2v2h2zm-2 3v2h2v-2zm2 3h-2v2h2z"/></svg></span>
+        <h3 style="font-size:18px;margin-bottom:8px" data-i18n="packs.c1h">Your media server</h3>
+        <p style="color:var(--muted);font-size:15px" data-i18n="packs.c1p">Jellyfin, Plex or Immich: is it running, why is it slow, where did the disk space go — answered with a tap.</p>
+        <ul class="check">
+          <li><span class="tick">✓</span><span data-i18n="packs.c1li1">Restart, update, look for new films.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="packs.c1li2">See what is using the processor and the drives.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="packs.c1li3">Installed with Docker or as a normal app — a pack for each.</span></li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <span class="chip chip-teal" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/></svg></span>
+        <h3 style="font-size:18px;margin-bottom:8px" data-i18n="packs.c2h">Your home server and the rest</h3>
+        <p style="color:var(--muted);font-size:15px" data-i18n="packs.c2p">Home Assistant, a Docker home server, a Batocera retro-gaming box — and the everyday checks of any Windows, Mac or Linux computer.</p>
+        <ul class="check">
+          <li><span class="tick">✓</span><span data-i18n="packs.c2li1">Check Home Assistant's configuration before restarting.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="packs.c2li2">List, restart and update your Docker containers.</span></li>
+          <li><span class="tick">✓</span><span data-i18n="packs.c2li3">Close a stuck game, shut the box down cleanly.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta-row" style="margin-top:34px">
+      <a href="/packs/" class="btn btn-primary" data-i18n="packs.cta1">Browse button packs</a>
+      <a href="https://github.com/neurocontrarian/commandeck-packs" class="btn btn-ghost" data-i18n="packs.cta2">Create &amp; submit a pack →</a>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDES -->
+<section id="guides">
+  <div class="wrap center">
+    <p class="eyebrow" data-i18n="guides.eyebrow">Step-by-step guides</p>
+    <h2 data-i18n="guides.h2">A problem you know. A button that answers it.</h2>
+    <div class="persona-grid" style="text-align:left">
+      <a class="pcard" href="/how-to/plex-not-showing-new-movies/">
+        <span class="chip chip-amber" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg></span>
+        <div><h3 data-i18n="guides.g1h">Plex not showing new movies?</h3><p data-i18n="guides.g1p">Make Plex look through your libraries again, from a button.</p></div>
+      </a>
+      <a class="pcard" href="/how-to/immich-faces-search-not-working/">
+        <span class="chip chip-blue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/></svg></span>
+        <div><h3 data-i18n="guides.g2h">Immich faces or search not working?</h3><p data-i18n="guides.g2p">Find out which part has stopped, without opening a terminal.</p></div>
+      </a>
+      <a class="pcard" href="/how-to/home-assistant-check-config-before-restart/">
+        <span class="chip chip-green" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z"/></svg></span>
+        <div><h3 data-i18n="guides.g3h">Restarting Home Assistant?</h3><p data-i18n="guides.g3p">Check the configuration first, so it comes back up.</p></div>
+      </a>
+      <a class="pcard" href="/use-cases/jellyfin/">
+        <span class="chip chip-coral" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/><path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/></svg></span>
+        <div><h3 data-i18n="guides.g4h">Jellyfin slow or stuck?</h3><p data-i18n="guides.g4p">See why it is busy, read the log, restart it — in a tap.</p></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING + FAQ -->
+<section id="pricing" class="alt">
+  <div class="wrap center">
+    <p class="eyebrow" data-i18n="price.eyebrow">Simple pricing</p>
+    <h2 data-i18n="price.h2">Buy once. Yours for good.</h2>
+    <p class="lead center" data-i18n="price.lead">No subscription. No renewal. Every Pro feature is free for 14 days — no card, no account, nothing to cancel.</p>
+    <div class="price-grid" style="text-align:left">
+      <div class="plan">
+        <h3 data-i18n="price.free.name">Free</h3>
+        <div class="amt">$0</div>
+        <p class="desc" data-i18n="price.free.desc">Run commands on this computer. Forever.</p>
+        <ul>
+          <li><span class="tick">✓</span> <span data-i18n="price.free.li1">Unlimited buttons on your PC</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.free.li2">All icons &amp; button colors</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.free.li3">No account, fully private</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.free.li4">Upgrade to SSH anytime</span></li>
+        </ul>
+        <a href="/download/" class="btn btn-ghost" data-i18n="price.free.btn">Download free</a>
+      </div>
+      <div class="plan pro">
+        <span class="tag" data-i18n="price.pop">Most popular</span>
+        <h3 data-i18n="price.desk.name">Desktop</h3>
+        <div class="amt">$29 <span data-i18n="price.once">once</span></div>
+        <p class="desc" data-i18n="price.desk.desc">Windows, macOS &amp; Linux. Lifetime.</p>
+        <ul>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li1">Everything in Free</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li2">SSH to all your machines</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li3">Run on several machines at once</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li4">Multi-select &amp; group actions</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li6">Fill-in-the-blank buttons &amp; saved "Run as"</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li7">Custom themes, backup &amp; more</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.desk.li5">Buttons prepared by your AI, sent to your phone</span></li>
+        </ul>
+        <p class="plan-note" data-i18n="price.desk.buy">or <a href="https://neurocontrarian.lemonsqueezy.com/checkout/buy/9c16845a-8ab6-4a36-b8da-9874d9d64f33" class="inline-link">buy a license</a> — activate it in the app</p>
+        <a href="/download/" class="btn btn-primary" data-i18n="price.desk.btn">Download — free 14-day Pro trial</a>
+        <p class="plan-note" style="margin:10px 0 0" data-i18n="price.refund">Backed by our <a href="/legal/refund/" class="inline-link">14-day refund policy</a>.</p>
+      </div>
+      <div class="plan">
+        <span class="tag tag-soon" data-i18n="price.soon">Coming soon</span>
+        <h3 data-i18n="price.and.name">Android</h3>
+        <div class="amt">$19 <span data-i18n="price.once">once</span></div>
+        <p class="desc" data-i18n="price.and.desc">Your buttons in your pocket. In preparation.</p>
+        <ul>
+          <li><span class="tick">✓</span> <span data-i18n="price.and.li1">The full button grid, on mobile</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.and.li2">Secure SSH to your machines</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.and.li3">One-time price, no subscription</span></li>
+          <li><span class="tick">✓</span> <span data-i18n="price.and.li4">Local backup &amp; restore</span></li>
+        </ul>
+        <a href="/android-beta/" class="btn btn-ghost" data-i18n="price.and.beta">Join the Android beta →</a>
+      </div>
+    </div>
+
+    <div class="faq" id="faq">
+      <h3 data-i18n="faq.h3">Before you download</h3>
+      <details><summary data-i18n="faq.q1">Windows or macOS shows a warning the first time. Is that normal?</summary><p data-i18n="faq.a1">Yes. Commandeck is not code-signed yet, so Windows (SmartScreen) and macOS (Gatekeeper) warn about it as they would about any new app. The <a href="/installation/" class="inline-link">install guide</a> shows the clicks to open it. On Windows, the Microsoft Store version shows no warning.</p></details>
+      <details><summary data-i18n="faq.q2">Will it work with my Synology, Raspberry Pi, Proxmox or Unraid?</summary><p data-i18n="faq.a2">If the machine accepts SSH, yes: Commandeck runs the command there and shows you the result. Nothing gets installed on it. On a NAS, SSH is usually one switch in its settings.</p></details>
+      <details><summary data-i18n="faq.q3">What happens after the 14-day trial?</summary><p data-i18n="faq.a3">The Pro features turn read-only; your buttons, machines and settings are never deleted, and buttons on this computer keep working for free. Buy Pro once, $29, and everything is back for good.</p></details>
+      <details><summary data-i18n="faq.q4">Where are my SSH passwords kept?</summary><p data-i18n="faq.a4">In your computer's own password vault (Windows Credential Manager, the macOS Keychain, the Linux keyring), never in a settings file and never sent anywhere. There is no account and no server of ours.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL + REPORT A BUG -->
+<section>
+  <div class="wrap">
+    <div class="final-box">
+      <h2 data-i18n="final.h2">Stop hunting. Start tapping.</h2>
+      <p class="lead center" style="margin:0 auto 26px" data-i18n="final.lead">The commands you rely on — saved, organized, and one tap away.</p>
+      <a href="/download/" class="btn btn-primary" data-i18n="final.cta">Download — free 14-day Pro trial →</a>
+    </div>
+
+    <div class="center" style="margin-top:56px">
+      <p class="eyebrow" data-i18n="bug.eyebrow">Found a glitch?</p>
+      <h2 style="font-size:26px" data-i18n="bug.h2">Report a bug</h2>
+      <p class="lead center" style="font-size:15px;margin-bottom:20px" data-i18n="bug.lead">Something not working the way it should? Let us know — it takes a minute and helps make Commandeck better for everyone.</p>
+      <a href="https://github.com/neurocontrarian/commandeck/issues/new" class="btn btn-ghost" data-i18n="bug.cta">Report a bug on GitHub →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Commandeck</div>
+    <div data-i18n="foot.tagline">Private by design · No account · No cloud</div>
+    <div>
+      <a href="/installation/" data-i18n="foot.docs">Docs</a> &nbsp;·&nbsp;
+      <a href="/faq/" data-i18n="foot.faq">FAQ</a> &nbsp;·&nbsp;
+      <a href="/download/" data-i18n="foot.download">Download</a> &nbsp;·&nbsp;
+      <a href="https://github.com/neurocontrarian/commandeck/issues/new" data-i18n="foot.bug">Report a bug</a>
+    </div>
+    <div>
+      <a href="/legal/terms/" data-i18n="foot.terms">Terms</a> &nbsp;·&nbsp;
+      <a href="/legal/privacy/" data-i18n="foot.privacy">Privacy</a> &nbsp;·&nbsp;
+      <a href="/legal/refund/" data-i18n="foot.refund">Refund</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/i18n.js"></script>
+<script src="/assets/src.js"></script>
+<script>
+  (function(){
+    var t=document.getElementById('nav-toggle');
+    if(t){
+      document.querySelectorAll('.nav-menu a').forEach(function(a){
+        a.addEventListener('click',function(){t.checked=false;});
+      });
+    }
+    var btn=document.getElementById('theme-toggle');
+    if(btn){
+      btn.addEventListener('click',function(){
+        var dark=document.documentElement.getAttribute('data-theme')==='dark';
+        if(dark){
+          document.documentElement.removeAttribute('data-theme');
+          try{localStorage.setItem('cdk-theme','light');}catch(e){}
+        }else{
+          document.documentElement.setAttribute('data-theme','dark');
+          try{localStorage.setItem('cdk-theme','dark');}catch(e){}
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>
